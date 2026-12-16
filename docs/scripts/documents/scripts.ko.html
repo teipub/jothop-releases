@@ -1,0 +1,116 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>scripts.ko | JotHop script reference</title><meta name="description" content="Documentation for JotHop script reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">JotHop script reference</a>
+<div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<ul class="tsd-breadcrumb" aria-label="Breadcrumb">
+<li><a href="" aria-current="page">scripts.ko</a></li></ul></div>
+<div class="tsd-panel tsd-typography"><h1 id="jothop-액션의-스크립트" class="tsd-anchor-link">JotHop 액션의 스크립트<a href="#jothop-액션의-스크립트" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>스크립트 단계는 액션의 한 단계로 JavaScript를 돌립니다(만들고 고치기는 Pro, 가져온 스크립트 액션 실행은 무료).
+API 전체는 <a href="../media/jothop.d.ts">레퍼런스</a>에 있고, 이 문서는 스크립트가 어떻게 도는지 설명합니다.</p>
+<h2 id="첫-스크립트" class="tsd-anchor-link">첫 스크립트<a href="#첫-스크립트" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>액션 편집 화면에서 <strong>스크립트</strong> 단계를 더하고 이렇게 씁니다.</p>
+<pre><code class="js"><span class="hl-0">draft</span><span class="hl-1">.</span><span class="hl-2">append</span><span class="hl-1">(</span><span class="hl-3">`Logged </span><span class="hl-4">${</span><span class="hl-4">new</span><span class="hl-5"> </span><span class="hl-2">Date</span><span class="hl-5">().</span><span class="hl-2">toISOString</span><span class="hl-5">().</span><span class="hl-2">slice</span><span class="hl-5">(</span><span class="hl-6">0</span><span class="hl-5">, </span><span class="hl-6">10</span><span class="hl-5">)</span><span class="hl-4">}</span><span class="hl-3">`</span><span class="hl-1">);</span><br/><span class="hl-0">draft</span><span class="hl-1">.</span><span class="hl-2">addTag</span><span class="hl-1">(</span><span class="hl-3">&quot;log&quot;</span><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+<p><strong>시험 실행</strong>을 누르면 열린 메모로 돌려 로그와 바뀔 내용을 보여 주고, 아무것도 저장하지 않습니다.</p>
+<h2 id="실행-방식" class="tsd-anchor-link">실행 방식<a href="#실행-방식" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li>코드는 <code>async</code> 함수의 본문입니다. 맨 위에서 <code>await</code>와 <code>return</code>을 쓸 수 있습니다.</li>
+<li>실행마다 새 엔진을 씁니다. 메모와 단계 사이에 넘긴 값 말고는 남지 않습니다.</li>
+<li><strong>메모 변경은 액션 전체가 성공해야 저장됩니다.</strong> 어느 단계든 실패하거나 취소되면 아무 메모도 바뀌지 않고, 메모는 있던 곳에 그대로 있습니다.</li>
+<li>앱 밖으로 나가는 일은 바로 일어나고 되돌릴 수 없습니다: 클립보드 쓰기, URL 열기, 공유, HTTP 요청.</li>
+<li><code>context.cancel()</code>과 <code>context.fail(message)</code>는 <code>try</code> 안에서 불러도 그 줄에서 액션을 멈춥니다.</li>
+</ul>
+<h2 id="단계-사이-값-넘기기" class="tsd-anchor-link">단계 사이 값 넘기기<a href="#단계-사이-값-넘기기" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><code>return</code>한 값은 다음 스크립트 단계의 <code>context.input</code>이 됩니다. 뒤의 어느 단계에서나 읽게 하려면
+<code>context.setValue(&quot;이름&quot;, 값)</code>을 쓰고, 템플릿에서는 <code>[[var|이름]]</code>으로 읽습니다.</p>
+<pre><code class="js"><span class="hl-4">const</span><span class="hl-1"> </span><span class="hl-7">i</span><span class="hl-1"> = </span><span class="hl-8">await</span><span class="hl-1"> </span><span class="hl-0">app</span><span class="hl-1">.</span><span class="hl-2">choose</span><span class="hl-1">({ </span><span class="hl-0">title:</span><span class="hl-1"> </span><span class="hl-3">&quot;프로젝트&quot;</span><span class="hl-1">, </span><span class="hl-0">items:</span><span class="hl-1"> [</span><span class="hl-3">&quot;집&quot;</span><span class="hl-1">, </span><span class="hl-3">&quot;회사&quot;</span><span class="hl-1">] });</span><br/><span class="hl-8">if</span><span class="hl-1"> (</span><span class="hl-0">i</span><span class="hl-1"> === </span><span class="hl-4">null</span><span class="hl-1">) </span><span class="hl-0">context</span><span class="hl-1">.</span><span class="hl-2">cancel</span><span class="hl-1">();</span><br/><span class="hl-0">context</span><span class="hl-1">.</span><span class="hl-2">setValue</span><span class="hl-1">(</span><span class="hl-3">&quot;project&quot;</span><span class="hl-1">, [</span><span class="hl-3">&quot;집&quot;</span><span class="hl-1">, </span><span class="hl-3">&quot;회사&quot;</span><span class="hl-1">][</span><span class="hl-0">i</span><span class="hl-1">]);</span><br/><span class="hl-9">// 다음 단계(URL 열기): myapp://add?project={{[[var|project]]}}</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="http와-키" class="tsd-anchor-link">HTTP와 키<a href="#http와-키" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>스크립트는 단계에 적은 호스트로만, <code>https://</code>로만 보낼 수 있습니다. 키(API 토큰)도 단계에 선언합니다:
+식별자, 호스트, 붙이는 방식(bearer, header, query, basic), 필드. 가져온 액션은 실행 전에 호스트와 키를 보여 주고,
+없는 키는 한 번만 묻고 기기에 암호화해 둡니다. 스크립트는 비밀 필드를 읽지 못합니다. 키 이름만 넘기면 JotHop이 붙입니다.</p>
+<pre><code class="js"><span class="hl-4">const</span><span class="hl-1"> </span><span class="hl-7">res</span><span class="hl-1"> = </span><span class="hl-8">await</span><span class="hl-1"> </span><span class="hl-0">http</span><span class="hl-1">.</span><span class="hl-2">post</span><span class="hl-1">(</span><span class="hl-3">&quot;https://api.todoist.com/api/v1/tasks&quot;</span><span class="hl-1">,</span><br/><span class="hl-1">  { </span><span class="hl-0">content:</span><span class="hl-1"> </span><span class="hl-0">draft</span><span class="hl-1">.</span><span class="hl-0">title</span><span class="hl-1"> }, { </span><span class="hl-0">credential:</span><span class="hl-1"> </span><span class="hl-3">&quot;todoist&quot;</span><span class="hl-1"> });</span><br/><span class="hl-8">if</span><span class="hl-1"> (!</span><span class="hl-0">res</span><span class="hl-1">.</span><span class="hl-0">ok</span><span class="hl-1">) </span><span class="hl-0">context</span><span class="hl-1">.</span><span class="hl-2">fail</span><span class="hl-1">(</span><span class="hl-3">`Todoist가 </span><span class="hl-4">${</span><span class="hl-0">res</span><span class="hl-5">.</span><span class="hl-0">status</span><span class="hl-4">}</span><span class="hl-3">(으)로 답했습니다`</span><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="한도와-오류" class="tsd-anchor-link">한도와 오류<a href="#한도와-오류" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>한도</th>
+<th>값</th>
+<th>넘으면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>단계 하나의 실행 시간(대화상자에서 기다린 시간은 빼고)</td>
+<td>60초</td>
+<td>&quot;너무 오래 걸려 멈춤&quot;</td>
+</tr>
+<tr>
+<td>메모리</td>
+<td>32MB</td>
+<td>&quot;메모리를 너무 많이 써 멈춤&quot;</td>
+</tr>
+<tr>
+<td>스택(재귀)</td>
+<td>1MB</td>
+<td>스크립트 오류</td>
+</tr>
+<tr>
+<td>실행당 HTTP 요청</td>
+<td>20회</td>
+<td><code>HttpError</code> <code>LIMIT</code></td>
+</tr>
+<tr>
+<td>실행당 새 메모</td>
+<td>100개</td>
+<td>오류</td>
+</tr>
+<tr>
+<td>단계당 코드</td>
+<td>256KB</td>
+<td>저장 안 됨</td>
+</tr>
+</tbody>
+</table>
+<p>잡지 않은 오류는 내 코드 기준 줄 번호와 메시지 첫 줄을 보여 줍니다. <code>console.log</code>는 시험 실행에서만 보이고, 동기화하거나 어디로도 보내지 않습니다.</p>
+<h2 id="편집기에서-쓰기" class="tsd-anchor-link">편집기에서 쓰기<a href="#편집기에서-쓰기" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><code>jothop.d.ts</code>를 내려받아 VS Code에서 파일 맨 위에 <code>// @ts-check</code>를 두면 자동 완성과 검사가 됩니다. 브라우저 타입의
+<code>console</code>·<code>Credential</code>과 겹치지 않게 <code>jsconfig.json</code>에 <code>&quot;lib&quot;: [&quot;es2022&quot;]</code>만 둡니다.</p>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#jothop-액션의-스크립트"><span>Jot<wbr/>Hop 액션의 스크립트</span></a>
+<ul>
+<li><a href="#첫-스크립트"><span>첫 스크립트</span></a></li>
+<li><a href="#실행-방식"><span>실행 방식</span></a></li>
+<li><a href="#단계-사이-값-넘기기"><span>단계 사이 값 넘기기</span></a></li>
+<li><a href="#http와-키"><span>HTTP와 키</span></a></li>
+<li><a href="#한도와-오류"><span>한도와 오류</span></a></li>
+<li><a href="#편집기에서-쓰기"><span>편집기에서 쓰기</span></a></li></ul></div></details></div>
+<div class="site-menu">
+<nav class="tsd-navigation"><a href="../index.html">JotHop script reference</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>
