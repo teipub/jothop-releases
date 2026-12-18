@@ -32,6 +32,18 @@ API 전체는 <a href="../media/jothop.d.ts">레퍼런스</a>에 있고, 이 문
 <pre><code class="js"><span class="hl-4">const</span><span class="hl-1"> </span><span class="hl-7">i</span><span class="hl-1"> = </span><span class="hl-8">await</span><span class="hl-1"> </span><span class="hl-0">app</span><span class="hl-1">.</span><span class="hl-2">choose</span><span class="hl-1">({ </span><span class="hl-0">title:</span><span class="hl-1"> </span><span class="hl-3">&quot;프로젝트&quot;</span><span class="hl-1">, </span><span class="hl-0">items:</span><span class="hl-1"> [</span><span class="hl-3">&quot;집&quot;</span><span class="hl-1">, </span><span class="hl-3">&quot;회사&quot;</span><span class="hl-1">] });</span><br/><span class="hl-8">if</span><span class="hl-1"> (</span><span class="hl-0">i</span><span class="hl-1"> === </span><span class="hl-4">null</span><span class="hl-1">) </span><span class="hl-0">context</span><span class="hl-1">.</span><span class="hl-2">cancel</span><span class="hl-1">();</span><br/><span class="hl-0">context</span><span class="hl-1">.</span><span class="hl-2">setValue</span><span class="hl-1">(</span><span class="hl-3">&quot;project&quot;</span><span class="hl-1">, [</span><span class="hl-3">&quot;집&quot;</span><span class="hl-1">, </span><span class="hl-3">&quot;회사&quot;</span><span class="hl-1">][</span><span class="hl-0">i</span><span class="hl-1">]);</span><br/><span class="hl-9">// 다음 단계(URL 열기): myapp://add?project={{[[var|project]]}}</span>
 </code><button type="button">Copy</button></pre>
 
+<h2 id="다른-액션-부르기" class="tsd-anchor-link">다른 액션 부르기<a href="#다른-액션-부르기" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><code>app.runAction(name, options?)</code>는 같은 실행 안에서 다른 액션을 현재 메모 또는 <code>options.draft</code>로 돌립니다.
+부를 수 있는 액션 이름은 단계에 적습니다(액션 편집기의 &quot;app.runAction으로 부를 액션&quot; 칸, JSON의 <code>actions</code>).
+가져온 액션은 추가하기 전에 이 이름들을 보여 줍니다.</p>
+<pre><code class="js"><span class="hl-4">const</span><span class="hl-1"> </span><span class="hl-7">r</span><span class="hl-1"> = </span><span class="hl-8">await</span><span class="hl-1"> </span><span class="hl-0">app</span><span class="hl-1">.</span><span class="hl-2">runAction</span><span class="hl-1">(</span><span class="hl-3">&quot;Send to Todoist&quot;</span><span class="hl-1">);</span><br/><span class="hl-8">if</span><span class="hl-1"> (!</span><span class="hl-0">r</span><span class="hl-1">.</span><span class="hl-0">ok</span><span class="hl-1">) </span><span class="hl-0">context</span><span class="hl-1">.</span><span class="hl-2">fail</span><span class="hl-1">(</span><span class="hl-0">r</span><span class="hl-1">.</span><span class="hl-0">error</span><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+<p>결과는 <code>{ ok: true }</code> 또는 <code>{ ok: false, error, message? }</code>입니다. 이미 실행 중인 액션을 부르면
+<code>ACTION_LOOP</code>로 멈추고, 깊이는 3까지입니다(<code>ACTION_DEPTH</code>). 부른 액션은 HTTP 요청 수와 시간 한도를
+함께 씁니다. 부른 액션이 바꾼 메모는 바깥 액션이 성공해야 저장됩니다. 확인하지 않은 가져온 액션은 먼저
+확인을 묻습니다. 나누기 단계가 있는 액션과 Pro가 끝난 직접 만든 액션은 부를 수 없습니다
+(<code>ACTION_UNSUPPORTED</code>, <code>ACTION_LOCKED</code>). 단계에 적지 않은 이름은 <code>StepFailure</code>(<code>BAD_ACTION</code>)로 거부합니다.</p>
 <h2 id="http와-키" class="tsd-anchor-link">HTTP와 키<a href="#http와-키" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>스크립트는 단계에 적은 호스트로만, <code>https://</code>로만 보낼 수 있습니다. 키(API 토큰)도 단계에 선언합니다:
 식별자, 호스트, 붙이는 방식(bearer, header, query, basic), 필드. 가져온 액션은 실행 전에 호스트와 키를 보여 주고,
@@ -105,6 +117,7 @@ API 전체는 <a href="../media/jothop.d.ts">레퍼런스</a>에 있고, 이 문
 <li><a href="#첫-스크립트"><span>첫 스크립트</span></a></li>
 <li><a href="#실행-방식"><span>실행 방식</span></a></li>
 <li><a href="#단계-사이-값-넘기기"><span>단계 사이 값 넘기기</span></a></li>
+<li><a href="#다른-액션-부르기"><span>다른 액션 부르기</span></a></li>
 <li><a href="#http와-키"><span>HTTP와 키</span></a></li>
 <li><a href="#한도와-오류"><span>한도와 오류</span></a></li>
 <li><a href="#편집기에서-쓰기"><span>편집기에서 쓰기</span></a></li></ul></div></details></div>

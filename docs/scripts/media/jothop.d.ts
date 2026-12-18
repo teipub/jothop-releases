@@ -53,7 +53,8 @@ interface DraftInit {
 interface DraftQuery {
     /**
      * Words to find. A note matches when every word appears as the start of a word in it, the same rule as
-     * in-app search (PRD INBOX-05): `"meet"` finds "meeting", `"회의"` finds "회의는".
+     * in-app search (PRD INBOX-05, STORE-05): `"meet"` finds "meeting", `"회의"` finds "회의는",
+     * and words in the middle match too: `"역"` finds "서울역".
      */
     text?: string;
     /** Default `"inbox"`. `"all"` searches inbox and archive; the trash is searched only when named. */
@@ -404,14 +405,13 @@ declare class Credential {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Service wrappers (planned, not in the first 1.x release)
+// Service wrappers
 // ---------------------------------------------------------------------------------------------
 
 /**
  * Request to a service's API through its wrapper. Like {@link HttpRequest}, but `path` is relative to the
  * service's API base URL and sign-in is added by JotHop.
  *
- * @beta
  */
 interface ServiceRequest {
     /** Path under the service's base URL, such as `"/tasks"`. A full URL on the service's own host also works. */
@@ -431,7 +431,6 @@ interface ServiceRequest {
  * Convenience functions resolve `undefined` on failure and set {@link lastError}, so a script can check the
  * result without `try`. {@link request} behaves like {@link Http.request}.
  *
- * @beta
  */
 interface ServiceClient {
     /** Service id, such as `"todoist"`. */
@@ -458,7 +457,6 @@ interface ServiceClient {
  * Todoist wrapper, the first planned one. Shows how a wrapper adds functions that match API endpoints on top
  * of {@link ServiceClient}. Function list and shapes follow the Todoist API when it is built.
  *
- * @beta
  * @example
  * ```js
  * const todoist = Todoist.create();
@@ -561,6 +559,63 @@ interface App {
 
     /** Asks the user to pick one item. Resolves its index, or `null` when the user cancels. */
     choose(options: ChooseOptions): Promise<number | null>;
+
+    /** Shows a form with several fields. Resolves an object `{ id: value }`, or `null` when the user cancels. */
+    form(options: FormOptions): Promise<{ [key: string]: string } | null>;
+
+    /**
+     * Runs another action in the same run, on the current note or on `options.draft`.
+     *
+     * The called action's name must be listed in the script step's `actions` (PRD SCRIPT-13). It runs at most 3
+     * levels deep and shares the run's time and HTTP request limits. An action that is already running cannot be
+     * called again ({@link RunActionResult.error} is `"ACTION_LOOP"`). Notes the called action changed are saved
+     * together with this action when the whole action succeeds. A split step cannot be called.
+     *
+     * Resolves with `{ ok: true }` on success. A failed or cancelled called action resolves with `ok: false` and an
+     * error code; it does not reject the promise. An action that is not listed in `actions` rejects with a
+     * {@link StepFailure} (`BAD_ACTION`).
+     *
+     * A called imported action that the user has not confirmed yet asks for confirmation first.
+     */
+    runAction(name: string, options?: RunActionOptions): Promise<RunActionResult>;
+}
+
+interface RunActionOptions {
+    /** The note the called action runs on. Defaults to the current note. */
+    draft?: Draft | string;
+}
+
+/** Why {@link App.runAction} did not succeed. */
+type RunActionError =
+    | "ACTION_NOT_FOUND"
+    | "ACTION_LOOP"
+    | "ACTION_DEPTH"
+    | "ACTION_LOCKED"
+    | "ACTION_NOT_CONFIRMED"
+    | "ACTION_UNSUPPORTED"
+    | "ACTION_CANCELLED"
+    | "ACTION_NOTHING_TO_DO"
+    | "ACTION_FAILED";
+
+interface RunActionResult {
+    ok: boolean;
+    error?: RunActionError;
+    /** The failure detail, when the called action failed. */
+    message?: string;
+}
+
+interface FormField {
+    id: string;
+    label: string;
+    type?: "text" | "multiline" | "boolean" | "choice";
+    initial?: string;
+    items?: string[];
+}
+
+interface FormOptions {
+    title: string;
+    message?: string;
+    fields: FormField[];
 }
 
 declare const app: App;
@@ -570,7 +625,7 @@ declare const app: App;
 // ---------------------------------------------------------------------------------------------
 
 /** Why another app could not be opened. Same reasons as the built-in steps. */
-type StepFailureCode = "APP_MISSING" | "NO_APP_FOR_ACTION" | "LAUNCH_FAILED";
+type StepFailureCode = "APP_MISSING" | "NO_APP_FOR_ACTION" | "LAUNCH_FAILED" | "BAD_ACTION";
 
 /** Thrown (as a rejected promise) by {@link App.openUrl} and {@link App.share}. */
 declare class StepFailure extends Error {
@@ -655,3 +710,29 @@ interface Console {
 }
 
 declare const console: Console;
+
+// ---------------------------------------------------------------------------------------------
+// Encoding and crypto (SCRIPT-11)
+// ---------------------------------------------------------------------------------------------
+
+/** SHA-256 and HMAC helpers. `sha256`/`hmacSha256` return lowercase hex strings. */
+interface Crypto {
+    sha256(text: string): string;
+    hmacSha256(key: string, text: string): string;
+    randomUUID(): string;
+}
+
+declare const crypto: Crypto;
+
+declare function btoa(data: string): string;
+declare function atob(data: string): string;
+
+interface TextEncoder {
+    encode(input?: string): Uint8Array;
+}
+declare const TextEncoder: { new (label?: string): TextEncoder };
+
+interface TextDecoder {
+    decode(input?: Uint8Array | ArrayBuffer, options?: { stream?: boolean }): string;
+}
+declare const TextDecoder: { new (label?: string, options?: { fatal?: boolean; ignoreBOM?: boolean }): TextDecoder };
