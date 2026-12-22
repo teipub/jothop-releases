@@ -327,7 +327,12 @@ type CredentialAuth =
     /** Added to the query string as `<name>=<secret>`. */
     | { type: "query"; name: string; secret: string }
     /** `Authorization: Basic base64(<username>:<password>)`. */
-    | { type: "basic"; username: string; password: string };
+    | { type: "basic"; username: string; password: string }
+    /**
+     * Part of the address, as in webhooks: write `{key}` in the URL right after `prefix`, the start of the path, such
+     * as `https://discord.com/api/webhooks/{key}?wait=true` with the prefix `"/api/webhooks/"`. Such a request follows no redirects.
+     */
+    | { type: "path"; prefix: string; secret: string };
 
 interface CredentialOptions {
     /** Shown to the user when asked for the values, such as "Todoist API token". */
