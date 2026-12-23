@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.2ddc83e5-807b-583e-8939-4336299e586f",
+      "name": "Make meeting notes",
+      "icon": "work",
+      "steps": [
+        {
+          "type": "script",
+          "code": "const date = await draft.processTemplate(\"[[date|yyyy-MM-dd HH:mm]]\");\ndraft.content = [\n  draft.title.trim() || \"Meeting\",\n  date,\n  \"\",\n  \"## People\",\n  \"- \",\n  \"\",\n  \"## Notes\",\n  draft.body.trim(),\n  \"\",\n  \"## Decisions\",\n  \"- \",\n  \"\",\n  \"## To do\",\n  \"- [ ] \",\n].join(\"\\n\");\n"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.88464a5d-009f-51af-b214-28f5829e1cb7",
+      "name": "목록을 메모로 나누기",
+      "icon": "split",
+      "steps": [
+        {
+          "type": "script",
+          "code": "const items = draft.lines\n  .map((line) => line.trim())\n  .filter((line) => line.startsWith(\"- \"))\n  .map((line) => line.replace(/^- (\\[[ xX]\\]( |$))?/, \"\").trim())\n  .filter((text) => text !== \"\");\nif (items.length === 0) context.cancel(\"\\\"- \\\"로 시작하는 줄이 없습니다.\");\nif (items.length > 100) context.cancel(\"100줄이 넘습니다. 메모를 먼저 나눠 주세요.\");\n\nfor (const text of items) Draft.create({ content: text, tags: [...draft.tags] });\napp.showMessage(`새 메모 ${items.length}개`);\n"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.cbbb69cc-345e-52d1-8d27-5fb7b16aba61",
+      "name": "Add to journal",
+      "icon": "edit",
+      "steps": [
+        {
+          "type": "script",
+          "code": "if (draft.content.trim() === \"\") context.cancel(\"The note is empty.\");\nconst tag = \"journal\";\nif (draft.hasTag(tag)) context.cancel(\"This note already has the journal tag.\");\nconst name = \"Journal\";\nconst found = await Draft.query({ tags: [tag], status: \"all\", limit: 500 });\nconst journal = found.find((note) => note.title.trim() === name) ?? Draft.create({ content: name, tags: [tag] });\n\nconst day = await draft.processTemplate(\"## [[date|yyyy-MM-dd]]\");\nif (!journal.lines.includes(day)) journal.append(day, \"\\n\\n\");\njournal.append(draft.content);\neditor.openAfterRun(journal);\n"
+        }
+      ],
+      "afterRun": "archive"
+    }
+  ]
+}

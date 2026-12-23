@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.4a6d6eca-d0bd-5c74-9b7c-90621bd50d3d",
+      "name": "Clear done items",
+      "icon": "check",
+      "steps": [
+        {
+          "type": "script",
+          "code": "const left = draft.lines.filter((line) => !/^\\s*[-*+] \\[[xX]\\]/.test(line));\nconst removed = draft.lines.length - left.length;\nif (removed === 0) context.cancel(\"Nothing is checked.\");\nif (left.every((line) => line.trim() === \"\")) context.cancel(\"Every line is checked. Move the note to the trash instead.\");\ndraft.content = left.join(\"\\n\");\napp.showMessage(`Removed: ${removed}`);\n"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

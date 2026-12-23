@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.bb4e6b41-2584-55ca-8b54-562c0d0e251b",
+      "name": "Make a checklist",
+      "icon": "check",
+      "steps": [
+        {
+          "type": "script",
+          "code": "draft.content = draft.lines\n  .map((line, index) => {\n    if (index === 0 && draft.lines.slice(1).some((other) => other.trim() !== \"\")) return line; // the title\n    if (line.trim() === \"\" || /^#{1,6} /.test(line) || /^\\s*[-*+] \\[[ xX]\\]/.test(line)) return line;\n    const [, indent, text] = line.match(/^(\\s*)(?:[-*+] )?([\\s\\S]*)$/);\n    return `${indent}- [ ] ${text}`;\n  })\n  .join(\"\\n\");\n"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.ec0946f3-ab95-5a33-b9bd-866e18e38e71",
+      "name": "Show on a map",
+      "icon": "home",
+      "steps": [
+        {
+          "type": "open_url",
+          "url": "https://www.google.com/maps/search/?api=1&query={{[[title]]}}"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

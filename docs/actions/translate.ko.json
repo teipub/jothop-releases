@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.ab756480-4b77-5fc6-80e3-d5232ad7608a",
+      "name": "한국어로 번역하기",
+      "icon": "translate",
+      "steps": [
+        {
+          "type": "open_url",
+          "url": "https://translate.google.com/?sl=auto&tl=ko&op=translate&text={{[[text]]}}"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

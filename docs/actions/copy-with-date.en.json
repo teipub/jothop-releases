@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.fcd9ac77-f138-5689-a6b5-3251a76a347e",
+      "name": "Copy with the date",
+      "icon": "copy",
+      "steps": [
+        {
+          "type": "copy",
+          "template": "[[date|yyyy-MM-dd HH:mm]] [[text]]"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

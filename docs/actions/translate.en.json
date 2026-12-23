@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.ba07908f-f18a-5355-95a9-404b625d34c5",
+      "name": "Translate to English",
+      "icon": "translate",
+      "steps": [
+        {
+          "type": "open_url",
+          "url": "https://translate.google.com/?sl=auto&tl=en&op=translate&text={{[[text]]}}"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

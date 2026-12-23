@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JotHop 액션</title>
+<style>
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo",
+  "Noto Sans KR", Helvetica, Arial, sans-serif; max-width: 42rem; margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem; line-height: 1.6; color: #141413; background: #faf9f5; }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+h2 { font-size: 1.15rem; margin-top: 1.75rem; }
+a { color: #a9583e; }
+.muted { color: #64625c; }
+nav { margin-bottom: 1.5rem; font-size: 0.95rem; }
+@media (prefers-color-scheme: dark) {
+  body { color: #faf9f5; background: #181715; }
+  a { color: #e39a7f; }
+  .muted { color: #a09d96; }
+}
+
+.card { border-top: 1px solid #8884; padding: 0.25rem 0 1.25rem; }
+.card h2 { margin-top: 1rem; }
+.card p { margin: 0.4rem 0; }
+.facts { font-size: 0.95rem; padding-left: 1.2rem; margin: 0.6rem 0; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 0.8rem; }
+.add { display: inline-block; padding: 0.65rem 1.1rem; border-radius: 0.6rem; background: #a9583e; color: #fff;
+  text-decoration: none; font-weight: 600; }
+summary { cursor: pointer; padding: 0.4rem 0; }
+pre { overflow-x: auto; padding: 0.8rem; border-radius: 0.5rem; background: #8882; font-size: 0.85rem; line-height: 1.45; }
+@media (prefers-color-scheme: dark) { .add { background: #e39a7f; color: #181715; } }
+</style>
+</head>
+<body>
+<nav><a href="../">JotHop</a> · <a href="./" lang="en">English</a></nav>
+<h1>JotHop 액션</h1>
+<p>JotHop에 더할 수 있는 액션입니다. 모두 teipub이 만들었고, 무료로 실행되며 키나 계정이 필요 없습니다.</p>
+<p>JotHop을 설치한 휴대폰에서 이 페이지를 열고 “JotHop에 추가”를 누르세요. 앱이 단계를 먼저 보여 주고, 동의해야 추가합니다. 앱이 없으면 설치를 돕는 페이지가 열립니다.</p>
+<section class="card" id="add-to-journal">
+<h2>일기에 덧붙이기</h2>
+<p>메모를 일기 메모 하나에 오늘 날짜 아래로 덧붙이고 그 메모를 엽니다. 제목이 &quot;일기&quot;이고 &quot;일기&quot; 태그가 붙은 메모를 쓰며, 없으면 처음 실행할 때 만듭니다.</p>
+<ul class="facts"><li>단계: 스크립트</li><li>여는 곳: 없음(앱 안에서만 동작)</li><li>실행한 뒤 메모: 보관함으로 옮김</li></ul>
+<details><summary>스크립트 전체 보기</summary><pre><code>if (draft.content.trim() === &quot;&quot;) context.cancel(&quot;메모가 비어 있습니다.&quot;);
+const tag = &quot;일기&quot;;
+if (draft.hasTag(tag)) context.cancel(&quot;이미 일기 태그가 붙은 메모입니다.&quot;);
+const name = &quot;일기&quot;;
+const found = await Draft.query({ tags: [tag], status: &quot;all&quot;, limit: 500 });
+const journal = found.find((note) =&gt; note.title.trim() === name) ?? Draft.create({ content: name, tags: [tag] });
+
+const day = await draft.processTemplate(&quot;## [[date|yyyy-MM-dd]]&quot;);
+if (!journal.lines.includes(day)) journal.append(day, &quot;\n\n&quot;);
+journal.append(draft.content);
+editor.openAfterRun(journal);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1bVNNi9RAEP0rbe8lA0kYd740Mi6C173I4mUyh57uyk5LphO7O-owLggqLC6CB1EEd0-CHxf3sOoI_qJJ_A9WJ7PusGwIdFe_qnqvqqsX1PApzNh90EZmikYdnzJucWtoNFpQKWhECwM6FL2kP7jZ7wbXJ5Nu0BvwTjBpb28HfQGdGz026HSFoD5VbAYYUh3_WS1Pq_dvSPn6c_nzQ3V8hjbikjsWCkJatIyFvCGy89zFGa5l7hCeCWfLhHhCs8SGGGdB2dBqOfNaZDgckpjGtEVq4Ak6MMUh9WJafn1bfvuyOn1Gyt8vqndnpDo5rF79KI8Oy6NPIYbcihUGGUss2ycuTaM2pghcEE6Z2WP7Hvq0riDBgsrvS9JEkr_PP65-LWtKVysutYbq5OUVrK5Fl2kbJMkKJRBij5m05G4t42EBeu4tnFYTkREuY58Yy2yBZkxZmsbUJ6mcSRuRXrtNDi6YHmSFVizFjHXmMJFKeJ7KLGADbxO3Ca20KWx21clrkZ2dNT_XwCyggPUFRLWDv6mnoTwnFWz-v4Smk7nOOBizB7M8dbliurVFRiOB-6dz_ILd3UCI8bhpkruBa2vlYSoVmFAqnhYCjIe58TLOQZbngAXhoe9mASXgX-e47LE5QQ5345fpMEP0TmJB3yuUt45xMD0Y4zNYAziFTPOpfAR4fPAP">JotHop에 추가</a><a href="add-to-journal.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="bullets-to-notes">
+<h2>목록을 메모로 나누기</h2>
+<p>&quot;- &quot;로 시작하는 줄마다 새 메모를 만듭니다. 체크한 줄도 들어가고 한 번에 100개까지입니다. 새 메모에는 같은 태그가 붙습니다.</p>
+<ul class="facts"><li>단계: 스크립트</li><li>여는 곳: 없음(앱 안에서만 동작)</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<details><summary>스크립트 전체 보기</summary><pre><code>const items = draft.lines
+  .map((line) =&gt; line.trim())
+  .filter((line) =&gt; line.startsWith(&quot;- &quot;))
+  .map((line) =&gt; line.replace(/^- (\[[ xX]\]( |$))?/, &quot;&quot;).trim())
+  .filter((text) =&gt; text !== &quot;&quot;);
+if (items.length === 0) context.cancel(&quot;\&quot;- \&quot;로 시작하는 줄이 없습니다.&quot;);
+if (items.length &gt; 100) context.cancel(&quot;100줄이 넘습니다. 메모를 먼저 나눠 주세요.&quot;);
+
+for (const text of items) Draft.create({ content: text, tags: [...draft.tags] });
+app.showMessage(`새 메모 ${items.length}개`);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1dVJBaxNBFP4rz6GHWchOk5hoGkm9ePXiQYVMpNPNbDK42Sw7U6zEgNhFQnMSUhokkRYrtD31oNBDflFn_A_O7EYUiZfhvXnf-7735psRkkGfD9hznkoxjFHzfgmxQNlQomZ7hEQXNdGB5ClpNGoPaqze9cvlndCvV1jo71crNb_aCOuN6g6vBPsPUQnFbMBti76-0udLs8xAX8309aU-X4D-MNeT7O72xsJE4MSQTCKhbCoVTwpB9TZx_TJIReIqwbDrcguXCoTiAwkt6KYsVCQSMZc0BiADlmDsUg9au-AColIxwJ6Xl0MRKZ7-i5CKpUq-EKqPKfKBojV6A1nKk4gFHG-_8gFT2m7D4csOpR0M77Y87_F2yXbb_o2iih-qnMkFcK_VKrCPaCxCwPlGJOJxT_WhZYtlD-yuDksCFgc8ssNRmg9oT_eMZrowXz79PJnr4xmYi8wsv4M5_WiOf-jpRE8vyH_Yd6FS3sRub9csOpv_Yflt3LcV6MuVOXtf-HcG5uvKZLfm82wtRONwmAIuHMqXHIaFUx48yY0KUs4Ux6NCO1bNHFYCxXqyCW1CSGGoyzswdqQsSYjsD9885VKyHsd75miyngi2Rn_vNb67Wey5FjTu2L8b2kd_duD-1mvOE3s3_gU">JotHop에 추가</a><a href="bullets-to-notes.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="make-checklist">
+<h2>체크리스트로 바꾸기</h2>
+<p>제목 아래의 줄마다 체크 상자를 붙입니다. 이미 체크 상자가 있는 줄, 제목, 빈 줄은 그대로 둡니다.</p>
+<ul class="facts"><li>단계: 스크립트</li><li>여는 곳: 없음(앱 안에서만 동작)</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<details><summary>스크립트 전체 보기</summary><pre><code>draft.content = draft.lines
+  .map((line, index) =&gt; {
+    if (index === 0 &amp;&amp; draft.lines.slice(1).some((other) =&gt; other.trim() !== &quot;&quot;)) return line; // the title
+    if (line.trim() === &quot;&quot; || /^#{1,6} /.test(line) || /^\s*[-*+] \[[ xX]\]/.test(line)) return line;
+    const [, indent, text] = line.match(/^(\s*)(?:[-*+] )?([\s\S]*)$/);
+    return `${indent}- [ ] ${text}`;
+  })
+  .join(&quot;\n&quot;);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1VVLNbtNAEH6VYYmq3eCf5g-SINN3AAkheV3VssfK0ngdeSdSkOsD1545ckFCPfVQVRxy4oGa9h3YtYMot535_nZmt2EmW2GZfsTaqEqz5cRjaUb2aNgybpjK2ZJtDdZBkRfTDKdjf77I0J-NpzN_MZ-c-qN5gePpm8lotpgwj-m0RCt5vP_19PX2cHP7eP3z6Xp_-PEdDnffHn7vH_Z3lqUyl8VsdHZpS0O46fPoy8bJTVarDVkkq3JX53VaUGBFhJoggr5eK41GaoCgTDecu9IDpXPcCYjeQeMgAFUA75oQRRGcwsnJc3lg1ipDPhKBqUrkvKIV1p28OwVUq5ILeGGlkkkmBNRI21qDU7-FMARLA1K0xn9xDvurjI5KuLqC8PxlM_JetxAGhIY6nugBKc0w9oevEpAyjmH3KZEyeU77P7jPsgsxBHE_tCYPCHeU2P10FyhTylY8POfOW_CzZe8vznhsO1J-SIZiEIqj19H9YtD0Zq0PMSQwaJxne9GxWtFt-3OlNLczSW0XYgHWJvbXFIT1-6171kvEje21fwA">JotHop에 추가</a><a href="make-checklist.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="clear-done">
+<h2>끝낸 항목 지우기</h2>
+<p>체크리스트에서 체크한 줄을 지우고 몇 개인지 알려 줍니다. 실행 취소로 되돌릴 수 있습니다.</p>
+<ul class="facts"><li>단계: 스크립트</li><li>여는 곳: 없음(앱 안에서만 동작)</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<details><summary>스크립트 전체 보기</summary><pre><code>const left = draft.lines.filter((line) =&gt; !/^\s*[-*+] \[[xX]\]/.test(line));
+const removed = draft.lines.length - left.length;
+if (removed === 0) context.cancel(&quot;체크한 항목이 없습니다.&quot;);
+if (left.every((line) =&gt; line.trim() === &quot;&quot;)) context.cancel(&quot;모두 체크했습니다. 메모를 휴지통으로 옮겨 주세요.&quot;);
+draft.content = left.join(&quot;\n&quot;);
+app.showMessage(`${removed}개를 지웠습니다`);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1bZLRTtRAFIZfZZx40SItCwvVXbO-gTdeGJOdJZTZU7bSnTadASGbTYQYQuQGE1CCJdGoEYiaDVmSvdgn2pm-gzNtg8Z4N2fO-f_vzDkzwJz2oO8_h5SHMcPN-jz2qdBHjpvtAQ67uIm3OKTueiOoBfBo0XlY9zxnpREsO416veF4y7637tVqS3RxCc9j5vdBS-TehdyfoPz0p7y-Qur7a3U-mk1GuiCkBoM1lW7qkAtISpTYTYyS0zRMhM7QuGtiXc4FiiAQqIW6qR8INwoZcDcIIwGpZZnIRq0n6N7CKiF8ru3MPeggQtrtnRcdQjoLrgAuyjL7MWGlYQr9eBu6_3hGwDZEDzkFr4q0JAyQdSdotVDNRtpFwI5wqc8oRBbB6mac7_3IT7Pq0epijNSHA_X2Vh4dyqOvLsF2ZVWYwzaku391bw6uSMO-ZRcMgrXgPxx5fSnfHaMK9_7wDwDJqxOT_TZFeTbWM88PblU2lZ8zpM5-zW4ukfoyVW8m6vykaqZ8eoFgZrxFYy_jkGkOIaws8pPE5b341VPg3N8Aa-3-oJrFcDbKDM2s9-Onu0bWjAoPO_onBXpDz7bMvjcBEn03_A0">JotHop에 추가</a><a href="clear-done.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="sort-lines">
+<h2>줄 정렬하기</h2>
+<p>제목 아래의 줄을 가나다순으로 정렬하고 빈 줄과 겹치는 줄을 뺍니다. 들여쓴 줄은 바로 위 줄과 함께 움직입니다. 제목이 여러 개인 메모는 바꾸지 않습니다.</p>
+<ul class="facts"><li>단계: 스크립트</li><li>여는 곳: 없음(앱 안에서만 동작)</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<details><summary>스크립트 전체 보기</summary><pre><code>const [title, ...rest] = draft.lines;
+const lines = rest.map((line) =&gt; line.trimEnd()).filter((line) =&gt; line !== &quot;&quot;);
+if (lines.some((line) =&gt; /^#{1,6} /.test(line))) context.cancel(&quot;제목이 여러 개라 정렬하지 않았습니다.&quot;);
+
+const groups = []; // a line with the indented lines under it
+for (const line of lines) {
+  if (/^\s/.test(line) &amp;&amp; groups.length &gt; 0) groups[groups.length - 1] += &quot;\n&quot; + line;
+  else groups.push(line);
+}
+const sorted = [...new Set(groups)];
+if (sorted.length &lt; 2) context.cancel(&quot;제목 아래에 정렬할 줄이 없습니다.&quot;);
+sorted.sort((a, b) =&gt; a.toLowerCase().localeCompare(b.toLowerCase()) || a.localeCompare(b));
+draft.content = [title, ...sorted].join(&quot;\n&quot;);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1dVPBbtNAEP2VYZEqW002pCRGJKSXihsnkLjErrSxx82Cs7Z2NyoojcShqlB74RK1hxZyqIRAOfQAEge-qDb_wK6dkDYSJ-_sm3lv5u14QlQ4xBF7jVLxVJDO4xphoTZHRTr9CeER6ZCxQkmfeE8ZNtthPfbCqN4OW3GdtXe8ejOOohZrtjzPi0mNCDZCU1JcH0Mxn-XzxZ_Zxe2vG4Pw0PKThA0wMaHSmFUa-n1mS1QoeaYNEqaRjU260tDXXCdYA0qpRKUD6EEkWaxpwgWqri-qtDIymM2hI5Y5jr1xobdbQlRLPnouIsd1acwTjXIjAR70euATn7iGksdQooqqdIR3Mhv7DyfNmjeFBtVGqAJcF0wPGt9pGjIRYuL4pJhf5t-_FVc_oDhf5F8WcHtzmV_9XltSfP0Axey0MKfTn_nZx_zsmlbiq4kOZDrO7Ej9oAuNBrCqz0Ouh6CHCFxEaFSj5ehjE0rg2hdxKsFZuwJpXKW4MPEFgB2use_76u4MsLW1FKQJigMjsQuP3OVV_z5Sh2YA26VbplsC2yV913JjonDFk43VsCI30HQ1lUql7dlMZR5U4CG8Qu1UFW6wtL7KWck9g53_GmwsPM4_XxTnn_45OwezepXxJ5vWLontx3FYDQblozKq0xfpIco9ptBxaZKGLMG9dJQxic7gPurC0ZGp2MhxLXu1lmWnQtsJ15tbCQf0TcqFs_TNlpBpYH632Kzjy7H9N94iZuZu-hc">JotHop에 추가</a><a href="sort-lines.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="count-words">
+<h2>글자 수 세기</h2>
+<p>선택한 글의 글자, 단어, 줄 수를 보여 줍니다. 선택한 글이 없으면 메모 전체를 셉니다.</p>
+<ul class="facts"><li>단계: 스크립트</li><li>여는 곳: 없음(앱 안에서만 동작)</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<details><summary>스크립트 전체 보기</summary><pre><code>const text = editor.getSelectedText() || draft.content;
+const words = text.split(/\s+/).filter((word) =&gt; word !== &quot;&quot;).length;
+const all = [...text.replace(/\n/g, &quot;&quot;)].length;
+const letters = [...text.replace(/\s/g, &quot;&quot;)].length;
+await app.alert(&quot;글자 수&quot;, `공백 포함 ${all}자\n공백 제외 ${letters}자\n단어 ${words}개\n줄 ${text.split(&quot;\n&quot;).length}개`);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1dVLNSsNAEH6VdfGQYLP9M1Yr9SFUvDSFbpNpG1yTsDtSpRY8eBA86EVREPHgwYOHigp9ppq-g5O2aBG97cz3Nzu7fW78LhzIPdAmjCNeLee49JGOhlfrfR4GvMoPDWix5hbcSsFdc4rFYstxSxsVp7UaVByQJbdcaBX8UnGd53gkD4Ak49Fp-nDF0vNblp6NxqMhQaGfBfAoRqDKICSzDDxOMonxdZggIX4cZDWxDTKEI2Q1BkGIsRYdwB1Q4CMEuwRYNjs5YYGWbRRER4hw04tmwl6sA0PKzECYRIVo5T3PrORt0Q4VgrasjGKz2taUy5ZqNeZxj9tCQdTB7reTVIp86kKIqZeGREkfMrco38nNNI3fIgVIGeYfoflLKHsypLQkEVKBRstb2KLHc6w5fvv4HL6yyeXL5PqZLfdpsAHhNMccSR_v07sRIfP0Ofp58ZzevFN7upPBeHhPzfTpjDoL26FxvOjn-hmtadNYfNCgP9Emv-3D7P32ARLqDb4A">JotHop에 추가</a><a href="count-words.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="meeting-notes">
+<h2>회의록 틀 씌우기</h2>
+<p>적은 글에 날짜와 참석자, 결정, 할 일 제목을 붙입니다. 적은 글은 &quot;내용&quot; 아래에 그대로 남습니다.</p>
+<ul class="facts"><li>단계: 스크립트</li><li>여는 곳: 없음(앱 안에서만 동작)</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<details><summary>스크립트 전체 보기</summary><pre><code>const date = await draft.processTemplate(&quot;[[date|yyyy-MM-dd HH:mm]]&quot;);
+draft.content = [
+  draft.title.trim() || &quot;회의&quot;,
+  date,
+  &quot;&quot;,
+  &quot;## 참석자&quot;,
+  &quot;- &quot;,
+  &quot;&quot;,
+  &quot;## 내용&quot;,
+  draft.body.trim(),
+  &quot;&quot;,
+  &quot;## 결정&quot;,
+  &quot;- &quot;,
+  &quot;&quot;,
+  &quot;## 할 일&quot;,
+  &quot;- [ ] &quot;,
+].join(&quot;\n&quot;);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1hVE_a8JAFP8qx3NRMKFGrJrS3cWllC65DMnlQq-aP-RORFQopVsdOlQoQoodu4XSwaGfSM_v0ItJxaHQm977vd-fu3dT4OSWBs4NTTiLQjCbdXCIUCUH05oC88CEEaeJTqjRoUbrXGsYrq-1jLarddrNhtbtENL1XaNx1mxDHUInoEqyXy1k-rp7T9H-6R7Jl4VcZdtNpgiM5DEwjpKB6rigcZEkJnEu5CRhsVATEnl5r9hcIM8RFF0iZ-ww1SSOL_Q4iQjl_JoG8VBNqxgsK6fNJupo_b7meajXM4PAtjHULnBYyJSfoKFQZhYOUeklmBhSXSQsqNbQbIZweX8M9QNJ2R4KDCWCoVJBMtvIx1S-PR9BDR3LU-Lu4UuuPn7NDolu5E3KwD8E289Mrpf_2e6XayTT7xOaheyCaut3EQvVTjAOi9fD3FY_6wuaXI3y_Q8ojRU2_wE">JotHop에 추가</a><a href="meeting-notes.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="share-plain">
+<h2>마크다운 기호 빼고 공유</h2>
+<p>제목, 굵게, 목록, 링크 기호를 빼고 공유합니다. 기호가 그대로 보이는 앱에 보낼 때 씁니다. 메모는 바뀌지 않습니다.</p>
+<ul class="facts"><li>단계: 스크립트</li><li>여는 곳: 공유 창(앱은 직접 고름)</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<details><summary>스크립트 전체 보기</summary><pre><code>// Web addresses and code stay as they are.
+const inline = (text) =&gt; text.replace(
+  /`([^`\n]+)`|\[([^\]\n]+)\]\((https?:[^)\s]+)\)|https?:\/\/\S+|(\*\*|~~)(?=\S)(.+?)\4|(?&lt;!\w)__(?=\S)(.+?)__(?!\w)/g,
+  (all, code, label, url, mark, marked, under) =&gt;
+    code ?? (label ? `${inline(label)} (${url})` : marked ? inline(marked) : under ? inline(under) : all),
+);
+
+let inCode = false;
+const plain = [];
+for (const line of draft.lines) {
+  if (/^\s*```/.test(line)) inCode = !inCode;
+  else if (inCode) plain.push(line);
+  else plain.push(inline(line
+    .replace(/^#{1,6} /, &quot;&quot;)
+    .replace(/^(\s*)[-*+] \[[xX]\] /, &quot;$1✓ &quot;)
+    .replace(/^(\s*)[-*+] (\[ \] )?/, &quot;$1• &quot;)
+    .replace(/^&gt; ?/, &quot;&quot;)));
+}
+await app.share(plain.join(&quot;\n&quot;));
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1hVPNbtNAEH6Vqelht3Hspi0FUlIfeAOQAMmb1ht7TEzdjeXdqK2SVHBD4sgFoR4qhMSFA1JBKhJPw7E_78CsN6GVQEKy1jPffN_M7OzuxNPpEPflU6x1MVJed933ZGrI1F43nnhF5nW9scY62Oxknfze6v32-oPOevsubqy2ycjb2epgbW0TcZCuSc_3lNxHklx-fnP9-svl209XH77BxfnX6_fncPnj58XZKVycfb86OSVqkdqCnh7KGsnVBitX1BxVNodO66IyFElHmfXDEJ7hAGSW1ag1apAqAxsDbeQRSA1miPSvMRCKcmsDhSoLhdADZvDQcOhtgzWCGqtSpsiEAggTFu8kQqh-iydTIWJyheg7oDEYGxpT6agb7xCgG5hP55gQYfM9aU2ZECv0TY-POYt6BHEWtCIib0xZ9HBJiAO-u3s7Yr0GDl_4thUmy9JvtuRDKQdIzrimZV_We27FjCCVYW33YiXgJhBFwBoFRJAsT9y-HcJnwJYnlGfGE-jOsxBtznE-p0iT9yYwL9MFaopTe3xLKKFKtFN9ZGv2IJelxq3FsGmkhSI07hOUj2pgDm-OYJRDVsvcBNbTHCa2-SIHFtKw9UqSJGFgUBtm45zf1Fhy1pblI5VrRA7jrmRQjfXQ6W5YtyKLYdDiJvbn-MOdO5OOvzmD0AfhCY__FWe2OR63V1p9oKsRHz6n-9B3_OXOr5N38D8V2TFYDY8Wqlcf_6nahmjRB7c7mQklD2RhQFZV0LwS5nb1clQoRjw6D69herM-PdvcYP14bJ_UHmJF2Ow3">JotHop에 추가</a><a href="share-plain.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="copy-with-date">
+<h2>날짜 붙여 복사하기</h2>
+<p>오늘 날짜와 시각을 앞에 붙여 복사합니다. 기록이나 대화방에 붙여 넣기 좋습니다.</p>
+<ul class="facts"><li>단계: 클립보드에 복사</li><li>여는 곳: 없음(앱 안에서만 동작)</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<p>쓰는 글: <code>[[date|yyyy-MM-dd HH:mm]] [[text]]</code></p>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1RY6xqsJAEEV_JUztCrqGmHyBjY2FzbLFsDti0NUlu4JBbfwHUcHCzsZCkPd43_QS_8ENFk515zD33tmAU1MyOKbC5csFZLwFqHyQDjKxgVxDBitHRZtznnQ5IeOYKhZz3WH9VCPr9RDjJMWk042hBQs0FCzV_lrfLlH1e66P96h6_tT7--tw-v97hJtcNU2glrYMm_NkP2W-tPTlnoydo2-IEDqIbRmGDYdM62gwyIyRMhLC09pLCTsZHp94KkarJntGZAPbvQE">JotHop에 추가</a><a href="copy-with-date.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="wikipedia">
+<h2>위키백과에서 찾기</h2>
+<p>첫 줄을 한국어 위키백과에서 찾습니다.</p>
+<ul class="facts"><li>단계: 웹 주소 열기</li><li>여는 곳: ko.wikipedia.org</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<p>쓰는 글: <code>https://ko.wikipedia.org/w/index.php?search={{[[title]]}}</code></p>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1JY9NboMwEIWvEs06QCLCTyxFuUMW2SAUGTMEC4It2yitEJsoB-iumyx7AKpuuqh6oJTeIUbZjN68N0-fpgPNSjzRPSrNRQPEnwNlxkoNJOmA50Cg1ajc2F9H6K8yJ8iiyAmYHzpxsaQOLoJiTeM8DIMI5tDQE9rKeLv-Xz7-hs_718_4_jZeb7Nx-L1_D_aEswkEx1pkaFdtUD5h5lVOXSGxObSqttk0CZTGSE08rxLumVdcYs6pK9TRO3u8yfHFlaXcaqSKlZuuSxLDTY1p2vfQp_adwqDatROyQpTW6x8">JotHop에 추가</a><a href="wikipedia.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="dictionary">
+<h2>국어사전에서 찾기</h2>
+<p>첫 줄을 네이버 국어사전에서 찾습니다.</p>
+<ul class="facts"><li>단계: 웹 주소 열기</li><li>여는 곳: ko.dict.naver.com</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<p>쓰는 글: <code>https://ko.dict.naver.com/#/search?query={{[[title]]}}</code></p>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1JY_PasJAEMZfRcarSUBdjAul7-DBSwiy2Z2SRZOsuxNBQi7FB-ipvXjwAVrwoNBTH0j2IbrByzD_vu8304GTJVZijdbppgY-m4CQFFIHPOtAK-DQOrRxkRaMLZWImJxPI5amLCqWDCM1X6BSU1EsUMAEalFhkDzuP_7z5t-__eXkvz786Tzy17_H7zWsaDmAwKGwsgy1IzRPGh3NIG4M1pvW7sJsiBxKIuN4kmybWGlJcS0O4SLZVMk4edq87lu0x5euyzLStMM873vo8_DMG6FdtQNwi2hCr_8H">JotHop에 추가</a><a href="dictionary.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="translate">
+<h2>한국어로 번역하기</h2>
+<p>메모를 Google 번역에서 엽니다. 이 사이트는 긴 글을 받지 않으니 짧은 메모에 쓰세요.</p>
+<ul class="facts"><li>단계: 웹 주소 열기</li><li>여는 곳: translate.google.com</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<p>쓰는 글: <code>https://translate.google.com/?sl=auto&amp;tl=ko&amp;op=translate&amp;text={{[[text]]}}</code></p>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1PY9NasMwEIWvUmbhVfxDHP8gML1DF90YUxR5kpjIlpDG0GK87wXSdpFNDxAopYWeKT93iEwhm-Hx5n28mQGs2GDLH9HYRnXA4hlwQU5aYOUATQ0Meosm4MssSRd55C-WWeYnK5H6eYSxXyfzeM7rLI1yDjPoeIsOuez2x9_D-e3n9Lm_O32_nt8Pl93H8e_LRRoxFQEZ3lnJCZ1lCfV_Ib3oiVcau6feSLebJoMNkbYsDG9UsFZqLTEQqg3vrSx4T8ojWWyVp3Rxi3mEz1QMQ1lOoqrGEcbK_bgiNA_9dMcWUTtvvAI">JotHop에 추가</a><a href="translate.ko.json" download>파일로 받기</a></div>
+</section>
+<section class="card" id="show-on-map">
+<h2>지도에서 보기</h2>
+<p>첫 줄에 적은 주소나 가게를 Google 지도에서 찾습니다.</p>
+<ul class="facts"><li>단계: 웹 주소 열기</li><li>여는 곳: www.google.com</li><li>실행한 뒤 메모: 그대로 둠</li></ul>
+<p>쓰는 글: <code>https://www.google.com/maps/search/?api=1&amp;query={{[[title]]}}</code></p>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1JY_NSsQwFIVfRe7C1bRxWtvQwuA7zMJNKZLG22mwaTJJShlKwcXsdefGvVtBFz6T04cwwc3hcn74uDNY3qFk92isUAOU6QYYd_60UFYziEcoYbRo4jynvKUpjbKmaKMsabZRU-RJVCQpvSmyhrJbhA0MTKKfrB_Pl5fz-va6nt-vLl_fvz-fPhQ8IKBTMlStQ_1PcScdRkrj8DCa3mdBfdE5bUtCpmmKD0odeoy5kkQybYlFZnhH7pgWu-31cURz2s1zVTnheqzrZYGl9r-0Ds1-DNQnRO295Q8">JotHop에 추가</a><a href="show-on-map.ko.json" download>파일로 받기</a></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.769ae15c-f6cd-5c4f-a526-1fdd4a14666f",
+      "name": "줄 정렬하기",
+      "icon": "label",
+      "steps": [
+        {
+          "type": "script",
+          "code": "const [title, ...rest] = draft.lines;\nconst lines = rest.map((line) => line.trimEnd()).filter((line) => line !== \"\");\nif (lines.some((line) => /^#{1,6} /.test(line))) context.cancel(\"제목이 여러 개라 정렬하지 않았습니다.\");\n\nconst groups = []; // a line with the indented lines under it\nfor (const line of lines) {\n  if (/^\\s/.test(line) && groups.length > 0) groups[groups.length - 1] += \"\\n\" + line;\n  else groups.push(line);\n}\nconst sorted = [...new Set(groups)];\nif (sorted.length < 2) context.cancel(\"제목 아래에 정렬할 줄이 없습니다.\");\nsorted.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()) || a.localeCompare(b));\ndraft.content = [title, ...sorted].join(\"\\n\");\n"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

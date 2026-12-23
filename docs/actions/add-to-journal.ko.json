@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.d5f67964-1bb4-57c3-b022-6de385a734dd",
+      "name": "일기에 덧붙이기",
+      "icon": "edit",
+      "steps": [
+        {
+          "type": "script",
+          "code": "if (draft.content.trim() === \"\") context.cancel(\"메모가 비어 있습니다.\");\nconst tag = \"일기\";\nif (draft.hasTag(tag)) context.cancel(\"이미 일기 태그가 붙은 메모입니다.\");\nconst name = \"일기\";\nconst found = await Draft.query({ tags: [tag], status: \"all\", limit: 500 });\nconst journal = found.find((note) => note.title.trim() === name) ?? Draft.create({ content: name, tags: [tag] });\n\nconst day = await draft.processTemplate(\"## [[date|yyyy-MM-dd]]\");\nif (!journal.lines.includes(day)) journal.append(day, \"\\n\\n\");\njournal.append(draft.content);\neditor.openAfterRun(journal);\n"
+        }
+      ],
+      "afterRun": "archive"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.7f9f572d-2633-53d6-8a6c-db3b5d0db4f8",
+      "name": "Sort lines",
+      "icon": "label",
+      "steps": [
+        {
+          "type": "script",
+          "code": "const [title, ...rest] = draft.lines;\nconst lines = rest.map((line) => line.trimEnd()).filter((line) => line !== \"\");\nif (lines.some((line) => /^#{1,6} /.test(line))) context.cancel(\"This note has headings, so it was not sorted.\");\n\nconst groups = []; // a line with the indented lines under it\nfor (const line of lines) {\n  if (/^\\s/.test(line) && groups.length > 0) groups[groups.length - 1] += \"\\n\" + line;\n  else groups.push(line);\n}\nconst sorted = [...new Set(groups)];\nif (sorted.length < 2) context.cancel(\"There are no lines to sort below the title.\");\nsorted.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()) || a.localeCompare(b));\ndraft.content = [title, ...sorted].join(\"\\n\");\n"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

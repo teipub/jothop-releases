@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.e8db0078-3fc1-56fb-be38-433ee776eb03",
+      "name": "Count words",
+      "icon": "note",
+      "steps": [
+        {
+          "type": "script",
+          "code": "const text = editor.getSelectedText() || draft.content;\nconst words = text.split(/\\s+/).filter((word) => word !== \"\").length;\nconst all = [...text.replace(/\\n/g, \"\")].length;\nconst letters = [...text.replace(/\\s/g, \"\")].length;\nawait app.alert(\"Count\", `Words: ${words}\\nCharacters: ${all}\\nWithout spaces: ${letters}\\nLines: ${text.split(\"\\n\").length}`);\n"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

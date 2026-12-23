@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JotHop actions</title>
+<style>
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo",
+  "Noto Sans KR", Helvetica, Arial, sans-serif; max-width: 42rem; margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem; line-height: 1.6; color: #141413; background: #faf9f5; }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+h2 { font-size: 1.15rem; margin-top: 1.75rem; }
+a { color: #a9583e; }
+.muted { color: #64625c; }
+nav { margin-bottom: 1.5rem; font-size: 0.95rem; }
+@media (prefers-color-scheme: dark) {
+  body { color: #faf9f5; background: #181715; }
+  a { color: #e39a7f; }
+  .muted { color: #a09d96; }
+}
+
+.card { border-top: 1px solid #8884; padding: 0.25rem 0 1.25rem; }
+.card h2 { margin-top: 1rem; }
+.card p { margin: 0.4rem 0; }
+.facts { font-size: 0.95rem; padding-left: 1.2rem; margin: 0.6rem 0; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 0.8rem; }
+.add { display: inline-block; padding: 0.65rem 1.1rem; border-radius: 0.6rem; background: #a9583e; color: #fff;
+  text-decoration: none; font-weight: 600; }
+summary { cursor: pointer; padding: 0.4rem 0; }
+pre { overflow-x: auto; padding: 0.8rem; border-radius: 0.5rem; background: #8882; font-size: 0.85rem; line-height: 1.45; }
+@media (prefers-color-scheme: dark) { .add { background: #e39a7f; color: #181715; } }
+</style>
+</head>
+<body>
+<nav><a href="../">JotHop</a> · <a href="ko.html" lang="ko">한국어</a></nav>
+<h1>JotHop actions</h1>
+<p>Actions made by teipub that you can add to JotHop. They are free to run and need no keys or accounts.</p>
+<p>Open this page on the phone that has JotHop and tap “Add to JotHop”. The app shows the steps first and adds the action only when you agree. Without the app, the link opens a page that helps you get it.</p>
+<section class="card" id="add-to-journal">
+<h2>Add to journal</h2>
+<p>Adds the note under today&#x27;s date in one long journal note, then opens it. The journal is the note titled &quot;Journal&quot; with the tag &quot;journal&quot;; the first run makes it.</p>
+<ul class="facts"><li>Steps: script</li><li>Opens: nothing: it works inside the app</li><li>The note afterwards: moves to the archive</li></ul>
+<details><summary>Show the whole script</summary><pre><code>if (draft.content.trim() === &quot;&quot;) context.cancel(&quot;The note is empty.&quot;);
+const tag = &quot;journal&quot;;
+if (draft.hasTag(tag)) context.cancel(&quot;This note already has the journal tag.&quot;);
+const name = &quot;Journal&quot;;
+const found = await Draft.query({ tags: [tag], status: &quot;all&quot;, limit: 500 });
+const journal = found.find((note) =&gt; note.title.trim() === name) ?? Draft.create({ content: name, tags: [tag] });
+
+const day = await draft.processTemplate(&quot;## [[date|yyyy-MM-dd]]&quot;);
+if (!journal.lines.includes(day)) journal.append(day, &quot;\n\n&quot;);
+journal.append(draft.content);
+editor.openAfterRun(journal);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1bVLBbtswDP0VTr04gG007ZJuHrKiwE4DehmCXeIcaIluNDiyJ9HbjKz_Psp22myYYcCSHvne0zNPKugDHfEr-WBbp4rbVKFmWQZV7E7KGlWoPpDPdVVV6_daZ7dvV5Stbswye2du7rJVXd1VyzVWuF6qVDk8krQ8GAPcwre29w4bObc6sisylmUXmLpJgIcu1gftbRcR3Zq4tzUkxmPNufQxOc7Z22OygM1mA6Uq1QJG4JcUoNPUJKXaHghcywQ2AB07HnIp-1A6KQwMjE8QW2dLpRLkVeWAYYtPiRQt_ssslCM1Np7QDCD1wKI3s0X2v9RiDKPc5wu5Carb3hnB8Cdahk-j_Pee_JCcIk0oYCeffQqBkXvZlgobIUihsUfLBayur-H5VepsYTMx57V1JkmiW0nr42g7Z8sNXUYY_S3g_n7W13IrJjEwp12MBemln0nyLGpweLnClGDnW00hbCX5JnKV6uoKdjsj69-DPNnjY2bMfj-lFJN_MzvPG-so5NbppjcUEuGWn3AGsetILiSHafzxYkHekePfistxiXictdbnraAPNZP_0rtk7omwet7LrM-AjBx6fbA_SI6f_wA">Add to JotHop</a><a href="add-to-journal.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="bullets-to-notes">
+<h2>Bullets to notes</h2>
+<p>Makes a new note from every line that starts with &quot;- &quot;, checked or not, up to 100 at a time. The new notes get the same tags.</p>
+<ul class="facts"><li>Steps: script</li><li>Opens: nothing: it works inside the app</li><li>The note afterwards: stays where it is</li></ul>
+<details><summary>Show the whole script</summary><pre><code>const items = draft.lines
+  .map((line) =&gt; line.trim())
+  .filter((line) =&gt; line.startsWith(&quot;- &quot;))
+  .map((line) =&gt; line.replace(/^- (\[[ xX]\]( |$))?/, &quot;&quot;).trim())
+  .filter((text) =&gt; text !== &quot;&quot;);
+if (items.length === 0) context.cancel(&quot;No lines start with \&quot;- \&quot;.&quot;);
+if (items.length &gt; 100) context.cancel(&quot;More than 100 lines. Split the note first.&quot;);
+
+for (const text of items) Draft.create({ content: text, tags: [...draft.tags] });
+app.showMessage(`New notes: ${items.length}`);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1dVLBbtswDP0VVuhBBmI1SVugdeEOKHZtDyuwDYhSVFXoWJgtGyKDtMjy75PkHoYhuxik3uMj6ceDINtib75jIDd4UV3OhLEcQxLV6iDcRlRiRxiUsRaNubLl5WaO5bVdLEpjr2_KW3t1c_u2XC7tWyNmwpseY8nDruuQCXgAPzBSRJxN-oLGznFMiXGcevDHmErIBjcmxA6blEc6MTjGnqCGTTANq855JO0BVG9GKVNaQH0PKVAcXC-LIsON6xjDvwxiE5h-OG6lFiVo8ck-IRZw7IxFefFSgtR6tYL3n2ut1xJ-nxfFl4tZrI71J5syvnNWSgGc1fXEvdPeNSDzRqpDv-UW6gjOC4i7Jq6yxlvs4nBPQx6DII8M-zgyaJ2Hjl_1H7V7WMxPqT0OAYFb4xM-CSt4TkbEV8wOQeMC8aew9s0QQE4O5CWGZnKigK_ZCBvQMMrD1MtzlWkzYLOlClZKqcmwlK_hmETNOCpqh_0jEpktytcn3E_HUcH54e89jq-JL47reItN_KPfdulwfiGO8e34Bw">Add to JotHop</a><a href="bullets-to-notes.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="make-checklist">
+<h2>Make a checklist</h2>
+<p>Puts a checkbox in front of every line below the title. Lines that already have one, headings and empty lines stay as they are.</p>
+<ul class="facts"><li>Steps: script</li><li>Opens: nothing: it works inside the app</li><li>The note afterwards: stays where it is</li></ul>
+<details><summary>Show the whole script</summary><pre><code>draft.content = draft.lines
+  .map((line, index) =&gt; {
+    if (index === 0 &amp;&amp; draft.lines.slice(1).some((other) =&gt; other.trim() !== &quot;&quot;)) return line; // the title
+    if (line.trim() === &quot;&quot; || /^#{1,6} /.test(line) || /^\s*[-*+] \[[ xX]\]/.test(line)) return line;
+    const [, indent, text] = line.match(/^(\s*)(?:[-*+] )?([\s\S]*)$/);
+    return `${indent}- [ ] ${text}`;
+  })
+  .join(&quot;\n&quot;);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1VVJta9swEP4rNy0UKfNLksWhZHj9Bf2ywShYLpXlC9ESy8a6QIrr_z7JTmn37e6eN-mkgTl9xEb9wd6Z1rL994gpTb50bF8MzNRszy4O-6Sqtrirtut4k91v4yzTKr6vMl_tNnpVr3CTrSsWMasa9JJHdUJQ4L316WwcecTo4M-mkW8dYTdn0GsXJE73pgtE3dahr3t1oMSLCC1BDnN_NhadtABJozrOQxuBsTVeBeQ_YQgQgDkAn4aQ5zms4O7uszxxZ6ORr0Xi2gY5b-mI_SSfqoR603ABX7xUMsmEgB7p0lsI6h-QpuBpQIbO-BEXsHdlflPC2xukz1-HdbQbIU0IHU08MQNSumURL7-VIGVRwPWplLL8TPs_eM7yC3EExXxpSxEQXqn0-5kO0CjSR54-8-At-MN-9hcPvPATKX-XS7FIxc3r5v6yGGazMYYCSlgMwXN8mVijmLb9tzWW-ztJ6xfiATaW_qccCPtfl_CsJ8TOz8Z_">Add to JotHop</a><a href="make-checklist.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="clear-done">
+<h2>Clear done items</h2>
+<p>Removes the checked lines from a checklist and tells you how many went. Undo brings them back.</p>
+<ul class="facts"><li>Steps: script</li><li>Opens: nothing: it works inside the app</li><li>The note afterwards: stays where it is</li></ul>
+<details><summary>Show the whole script</summary><pre><code>const left = draft.lines.filter((line) =&gt; !/^\s*[-*+] \[[xX]\]/.test(line));
+const removed = draft.lines.length - left.length;
+if (removed === 0) context.cancel(&quot;Nothing is checked.&quot;);
+if (left.every((line) =&gt; line.trim() === &quot;&quot;)) context.cancel(&quot;Every line is checked. Move the note to the trash instead.&quot;);
+draft.content = left.join(&quot;\n&quot;);
+app.showMessage(`Removed: ${removed}`);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1bZJPT8MwDMW_iok4tEDLYDDE0LggjnDggJCWIbLEXQNtUiXmn6Z9d5x2IIS42c17P_slXYuoa2zVPYZovRPT8YFQmriMYjpfC2vEVLxGDOWJmpgJalWY0dIUp_rspDhfnunifDQ5Plqa05EZG3EgnGqRLVcNqgDGOwRL2EY-sTrxBY_TL9xGwm6YQZ9dskQdbEd8or1JPcsjQYMVwQxMUBWVjXUYy8o2hCHLUpfD7BJ2Dh-ljHvzYm9_AVLO5x8PCykXhyVhpEGWX0g3AAO2_g3NH2aDbkU1FP28bccWW0H2Y5jNYJQDUwg_qNTKaWwyKW491datwEbos6Eppci35h6Hbxg-f-2bipKCbbO8p0rBhn_I18nXq3_D4YbXAaoRnCcufF9TULEGywlRfS8wBOyxLl1iv8yzt47ZUrpBpLqujLV_v8EY1Qqzp7sh7xR219vom6ckFJsF_xsVX_3da3rIF8SOv22-AA">Add to JotHop</a><a href="clear-done.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="sort-lines">
+<h2>Sort lines</h2>
+<p>Sorts the lines below the title by name and drops empty and repeated ones. Indented lines move with the line above them. Notes with headings are left alone.</p>
+<ul class="facts"><li>Steps: script</li><li>Opens: nothing: it works inside the app</li><li>The note afterwards: stays where it is</li></ul>
+<details><summary>Show the whole script</summary><pre><code>const [title, ...rest] = draft.lines;
+const lines = rest.map((line) =&gt; line.trimEnd()).filter((line) =&gt; line !== &quot;&quot;);
+if (lines.some((line) =&gt; /^#{1,6} /.test(line))) context.cancel(&quot;This note has headings, so it was not sorted.&quot;);
+
+const groups = []; // a line with the indented lines under it
+for (const line of lines) {
+  if (/^\s/.test(line) &amp;&amp; groups.length &gt; 0) groups[groups.length - 1] += &quot;\n&quot; + line;
+  else groups.push(line);
+}
+const sorted = [...new Set(groups)];
+if (sorted.length &lt; 2) context.cancel(&quot;There are no lines to sort below the title.&quot;);
+sorted.sort((a, b) =&gt; a.toLowerCase().localeCompare(b.toLowerCase()) || a.localeCompare(b));
+draft.content = [title, ...sorted].join(&quot;\n&quot;);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1bVNNb9swDP0rnAYUFuoobbOkXbL0Uuy20zrsEruAbNGxNkcyJAXZkOa_j5Id9AM7GDb1Hh_JZ-rIfN3iTv5E57U1bDnLmawDfXq23ByZVmzJ9h6duG0-N_PbGzW5Wcxmk_lMLSZ3clFPVDWr5upKVZ-aO5YzI3dIKY_WBei0QU9nuo7KrJMVdhT6gP2gHv72kexrp_tASG1VjInuA2yCDh3mIIRw6EMJa1BONkEk2VVhBlqKCIscsZN9lsUTDuv7BIng9O6rURnnotFdQPeOAB_WayhYwThJ6gYS6oW3O3zFnD59PF7nixNMRaBCA8A5UA8B_wRRS1NjlxXsR6s9GBsQWumhRam02focvAUd4CATSJELqMRQ9DzJ1tl9H0fZlCuYTkEO_R10aCG0CNoopGpqHHlPoSPRwjTWQfbiBthmoHA4FgYgDjV9Kgr_une4uBgLig7NlkrcwxUfjzZvkQlcl3CZXKJuGVwm-VXUxs7jWaff-3YQJ-h0nmoYNU5FP9LgAR4xZEMGL0fLRzvGcl_g5r_GokOQ9Bg7OhBsUgdaK3tIFqWVGW0dReMry2QOVfqRUgT7zR7QPUiPGRedrWWHD3bXk3RWvUU5PD9TxjsOj-rDKqYuTYjTvWzrULgUv6w22ehZTGGnki5XQyv4fR_vw2_Ens5O_wA">Add to JotHop</a><a href="sort-lines.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="count-words">
+<h2>Count words</h2>
+<p>Shows how many words, characters and lines the selected text has, or the whole note when nothing is selected.</p>
+<ul class="facts"><li>Steps: script</li><li>Opens: nothing: it works inside the app</li><li>The note afterwards: stays where it is</li></ul>
+<details><summary>Show the whole script</summary><pre><code>const text = editor.getSelectedText() || draft.content;
+const words = text.split(/\s+/).filter((word) =&gt; word !== &quot;&quot;).length;
+const all = [...text.replace(/\n/g, &quot;&quot;)].length;
+const letters = [...text.replace(/\s/g, &quot;&quot;)].length;
+await app.alert(&quot;Count&quot;, `Words: ${words}\nCharacters: ${all}\nWithout spaces: ${letters}\nLines: ${text.split(&quot;\n&quot;).length}`);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1dVFbT8IwFP4rtfFhi6NgpkAw84VXn9TIAyOh285YY-ma9ixogP_u6WbUGH1rv_NdzuXIfdnAXr6A86o1fJEmXJZIT88X6yNXFV_wzoMTMK-KyWQ2H6V1eT26ndbFqIB0PrpJU4DZbArFJOUJN3IPJFm2nUF2aF3lCVRlsOamRaCfR7CDO77bQPalUxapUrZV-BPbI0N4Q5YxqBS2TuwAn0BDiVA9UyGK2enEKidrFERHMHiXm0HYp5IyGAhvtcJonOf-ahyLWmkEF0WBErPsvueyiyxjOc95LDSYHTZfTlJr8lkLIXovB1bLEoKbGe-SQbP5LdKAlOH_Efq_hPIgFaVZK6QGh1E-7C_nCduuwjQLdnnsxzpT9LKRjm5EGQGmHgO4Uti0HTJvKagvfPYRig_KDNiPlVAPufme-byNqRF-3tD9a9I9duFirwCWsPMH">Add to JotHop</a><a href="count-words.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="meeting-notes">
+<h2>Make meeting notes</h2>
+<p>Puts the date and headings for people, decisions and to-dos around what you wrote. Your text stays under &quot;Notes&quot;.</p>
+<ul class="facts"><li>Steps: script</li><li>Opens: nothing: it works inside the app</li><li>The note afterwards: stays where it is</li></ul>
+<details><summary>Show the whole script</summary><pre><code>const date = await draft.processTemplate(&quot;[[date|yyyy-MM-dd HH:mm]]&quot;);
+draft.content = [
+  draft.title.trim() || &quot;Meeting&quot;,
+  date,
+  &quot;&quot;,
+  &quot;## People&quot;,
+  &quot;- &quot;,
+  &quot;&quot;,
+  &quot;## Notes&quot;,
+  draft.body.trim(),
+  &quot;&quot;,
+  &quot;## Decisions&quot;,
+  &quot;- &quot;,
+  &quot;&quot;,
+  &quot;## To do&quot;,
+  &quot;- [ ] &quot;,
+].join(&quot;\n&quot;);
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1hVHBbsIwDP2VyFxAomiig7WddtuBS6dpQrs0PYTEbBk0qRIjhIB_n0vZxGHScnq2n9-L7SNE_YmNescQrXdQpGNQmhhGKKojWAMF7CKGydQYnaU4S7K7h1UyY5hkeZon92k6n-Y5zrL5GsbgVIPcUqoNigaRrPsQzhNGrlndOcDehw1HkbDtTejQdj1RB9sSV7Q3XczsSMIoQvEk1F5ZDoJa06QNXmOMS2zaLVeHEqqqo50O_JKyTIwRi0XRNHUtYfQoXd_GeoSOWKySTly1yNIWJxRsMxyJ00lIKPtfSxhfWKx7ARKuGQmDgXhF327xN5OIX3jLeukG_xG62K28OVzd_uA_o7bdGeJ_wksvjL8hVaLuifXky1vHG5HS9bPDueaTrgnD267b_gax5dz5Gw">Add to JotHop</a><a href="meeting-notes.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="share-plain">
+<h2>Share without Markdown</h2>
+<p>Shares the note with heading, bold, list and link marks taken out, for apps that show them as symbols. The note itself does not change.</p>
+<ul class="facts"><li>Steps: script</li><li>Opens: the share sheet, where you pick the app</li><li>The note afterwards: stays where it is</li></ul>
+<details><summary>Show the whole script</summary><pre><code>// Web addresses and code stay as they are.
+const inline = (text) =&gt; text.replace(
+  /`([^`\n]+)`|\[([^\]\n]+)\]\((https?:[^)\s]+)\)|https?:\/\/\S+|(\*\*|~~)(?=\S)(.+?)\4|(?&lt;!\w)__(?=\S)(.+?)__(?!\w)/g,
+  (all, code, label, url, mark, marked, under) =&gt;
+    code ?? (label ? `${inline(label)} (${url})` : marked ? inline(marked) : under ? inline(under) : all),
+);
+
+let inCode = false;
+const plain = [];
+for (const line of draft.lines) {
+  if (/^\s*```/.test(line)) inCode = !inCode;
+  else if (inCode) plain.push(line);
+  else plain.push(inline(line
+    .replace(/^#{1,6} /, &quot;&quot;)
+    .replace(/^(\s*)[-*+] \[[xX]\] /, &quot;$1✓ &quot;)
+    .replace(/^(\s*)[-*+] (\[ \] )?/, &quot;$1• &quot;)
+    .replace(/^&gt; ?/, &quot;&quot;)));
+}
+await app.share(plain.join(&quot;\n&quot;));
+</code></pre></details>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1hVNLbtswEL3KhM2CjGUpsZPCdupo0XU3DZAWEJ2Ilsa1GoUSSBpOYDvoHbrtqkfrSToU7SZACxQQqJn35nE-JDfMFkt8UDdobNVoNhlGTBWOTMsm2YZVJZuwlUUTX6jT0yEOVf9czef9i3JQ9ufj8bg_GI2LCzUajIrBiEVMqwckyfVSGYR15ZbNysEHZe7LZq2JrwqfhVnPk2sdtiGTe2q90Bamah0xRVN6P0ngE85BlaVBa9GC0iV4DqxTT6AsuCXS32AsNe1tHVS6rjTCFLjDRydgegXeiA22tSqQSw2Q5Dy7zaXUs57It1Jm5Eo5C0BncL50rrXpJLslwHaw2O4xKZPuu-5tuZQn9G2fnwVPpwQJHvdSCj7f8vTdkZRrcXf3mvFeBydfIl8KV3UddS1FUKs5krMytDzQ0MKKJUG6RON78RIIE0hT4J0CUsiPN6HvgIgd8OMN7bMTOUz2u1DYPib4gphu3xdin2YCVJSg8sSl1FLX6Kf63uecwkLVFi8Pw6aRVprQbEbQojHAA94dQbOA0qiFi71nBWx88dUCeELDtid5niexQ-u454V4yXEUrEsfj5SuEwVMhJRxu7LLoHuJesUchkFLmNif409u32zOorc7SCKQTDLxF899cSLrn_RmQFcje_xM92EW4o_Pfv34Dv9TkZ2B14j0oPr285-qK0gPdQjfyU5qtVaVA9W2cfdKeOjqa1NpTnF0HqyLZLsZvdWFQ_Nx5Z_UPWJL2O43">Add to JotHop</a><a href="share-plain.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="copy-with-date">
+<h2>Copy with the date</h2>
+<p>Copies the note with today&#x27;s date and time in front, ready for a log or a chat.</p>
+<ul class="facts"><li>Steps: copy to the clipboard</li><li>Opens: nothing: it works inside the app</li><li>The note afterwards: stays where it is</li></ul>
+<p>Text it uses: <code>[[date|yyyy-MM-dd HH:mm]] [[text]]</code></p>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1RY4xD8IgEIX_CrlZTBRbWlYXFxcHF8KAcE2JoqSc0Ub970IcvOnuvXz33guyGzHaI0453K6gxAKso7JmUPoFwYOCe8ZpOTjfWyclH1ai403b9dy2p4aLdbOysrViIxEWcLURC7K9pZk9Ao2MRmTeUvWCqwngileuTJh-ITQn_OuEMV0qoEDrSr7nMny_596z3U7FaAzTmvBJxsDHlMID4XS4199nxFS0zxc">Add to JotHop</a><a href="copy-with-date.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="wikipedia">
+<h2>Look up on Wikipedia</h2>
+<p>Searches Wikipedia for the first line.</p>
+<ul class="facts"><li>Steps: open a web address</li><li>Opens: en.wikipedia.org</li><li>The note afterwards: stays where it is</li></ul>
+<p>Text it uses: <code>https://en.wikipedia.org/w/index.php?search={{[[title]]}}</code></p>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1NY9Ba4QwEIX_isx51VK1uwaW_oGeemgPIiUmzzXoJkMS2RbxvzdSehnmzeO9j9koqAl3-QEfjLMkqhNJFdMaSHQbGU2C1gBfNOqlOld6zAcJnTeoznlbN3X-jLbWT8OlHS8DncjKO1Lkzbk5WzlzNvs0s2FoI5Nr1MGg2-IGJBki-I8Tf_iIOYb9Wv2SvGMKmmLkIMoStnj89xTO38pHaazGd8ETvwZIr6brtnVdNHFB3-877X36ZIzw7-uBnAFOt_0X">Add to JotHop</a><a href="wikipedia.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="dictionary">
+<h2>Look up a word</h2>
+<p>Looks the first line up in Wiktionary.</p>
+<ul class="facts"><li>Steps: open a web address</li><li>Opens: en.wiktionary.org</li><li>The note afterwards: stays where it is</li></ul>
+<p>Text it uses: <code>https://en.wiktionary.org/w/index.php?search={{[[title]]}}</code></p>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1JU9LDoIwEL0KmbWAilRpYryAKxduCDFDGaRB26YtQUO4u23cTGbey_vMAk4M9MY7WSe1Al5sAIUPqwNeLyA74DA5stm-P5as2_VptRUsLU_VIUUsdmmLrC3KwwkZa2EDCt8UJFetx2QyCSaztl3ApYju4AitGMLtPJl_hP-aqNCG1GOyr8DFyWHw3jie56SyWY6xEtpvpu0zn3OpOvpkZjCXv-F5WeraS_-ipllXWJvwRe_J3qYYOhKZgK0_">Add to JotHop</a><a href="dictionary.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="translate">
+<h2>Translate to English</h2>
+<p>Opens the note in Google Translate. For short notes: the site takes only a few thousand characters.</p>
+<ul class="facts"><li>Steps: open a web address</li><li>Opens: translate.google.com</li><li>The note afterwards: stays where it is</li></ul>
+<p>Text it uses: <code>https://translate.google.com/?sl=auto&amp;tl=en&amp;op=translate&amp;text={{[[text]]}}</code></p>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1PY_NasQwDIRfZdEhp81Pm7jdGEJPfYFSegmheL3KD3VsYynQEvLutSndixjm0zDSDqRnXNUHBlqcBVmfQWmOkkD2Oyw3kLARhuKqque2uoz5-HBRuaiFyFuh2rypmuvTo7jVjRZwBqtWjJH3oCwZxXhid3q1k1lojnTRqQP4n0aLGP1fF__4FHUe7ecWTGRpSpiZPcmyvKeKybnJYKHdWr6Q6dTGLmPToc2c7-5rGeM3d_ve90kMw3HAMcT3RsbwtqU7vhB99I5f">Add to JotHop</a><a href="translate.en.json" download>Download the file</a></div>
+</section>
+<section class="card" id="show-on-map">
+<h2>Show on a map</h2>
+<p>Searches Google Maps for the first line, such as an address or a shop.</p>
+<ul class="facts"><li>Steps: open a web address</li><li>Opens: www.google.com</li><li>The note afterwards: stays where it is</li></ul>
+<p>Text it uses: <code>https://www.google.com/maps/search/?api=1&amp;query={{[[title]]}}</code></p>
+<div class="buttons"><a class="add" href="https://teipub.github.io/jothop/a#1JY_BioQwEER_RfqwJzUrWV0Vhv2HWdiLyNDGHg2jJpNEZBD_fVvm0jRV1a_oHbwaacY_cl6bBWoZA6rAq4e62UH3UMPqyaWkPquv4i4T7Ko8yVHKpKu6PimLgrKSZEnfGcSw4Ex88juaLTJLhNGMlmWtTjiMht0YfCD75oeXPePG0nJb3cTeOTkYgvW1ENu2pYMxw0SpMrNgmBee0KlR_KDVl-zjuZJ7Xfa9aYIOE7XtccDR8hf3QO66nq0PIsva8Q8">Add to JotHop</a><a href="show-on-map.en.json" download>Download the file</a></div>
+</section>
+</body>
+</html>

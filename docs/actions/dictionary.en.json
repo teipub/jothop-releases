@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.2f756d1f-90c6-5894-aa31-ba6b3548a66b",
+      "name": "Look up a word",
+      "icon": "search",
+      "steps": [
+        {
+          "type": "open_url",
+          "url": "https://en.wiktionary.org/w/index.php?search={{[[title]]}}"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

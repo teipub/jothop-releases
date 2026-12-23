@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.61d1f708-3913-5e40-913f-d0b226eebc2a",
+      "name": "마크다운 기호 빼고 공유",
+      "icon": "share",
+      "steps": [
+        {
+          "type": "script",
+          "code": "// Web addresses and code stay as they are.\nconst inline = (text) => text.replace(\n  /`([^`\\n]+)`|\\[([^\\]\\n]+)\\]\\((https?:[^)\\s]+)\\)|https?:\\/\\/\\S+|(\\*\\*|~~)(?=\\S)(.+?)\\4|(?<!\\w)__(?=\\S)(.+?)__(?!\\w)/g,\n  (all, code, label, url, mark, marked, under) =>\n    code ?? (label ? `${inline(label)} (${url})` : marked ? inline(marked) : under ? inline(under) : all),\n);\n\nlet inCode = false;\nconst plain = [];\nfor (const line of draft.lines) {\n  if (/^\\s*```/.test(line)) inCode = !inCode;\n  else if (inCode) plain.push(line);\n  else plain.push(inline(line\n    .replace(/^#{1,6} /, \"\")\n    .replace(/^(\\s*)[-*+] \\[[xX]\\] /, \"$1✓ \")\n    .replace(/^(\\s*)[-*+] (\\[ \\] )?/, \"$1• \")\n    .replace(/^> ?/, \"\")));\n}\nawait app.share(plain.join(\"\\n\"));\n"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

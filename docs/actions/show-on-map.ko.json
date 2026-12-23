@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.667cf737-5b9f-52b1-b962-9237095b7a4e",
+      "name": "지도에서 보기",
+      "icon": "home",
+      "steps": [
+        {
+          "type": "open_url",
+          "url": "https://www.google.com/maps/search/?api=1&query={{[[title]]}}"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

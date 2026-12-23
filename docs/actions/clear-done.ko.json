@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.b9f0fe81-7366-59f4-9339-64a6b6002c12",
+      "name": "끝낸 항목 지우기",
+      "icon": "check",
+      "steps": [
+        {
+          "type": "script",
+          "code": "const left = draft.lines.filter((line) => !/^\\s*[-*+] \\[[xX]\\]/.test(line));\nconst removed = draft.lines.length - left.length;\nif (removed === 0) context.cancel(\"체크한 항목이 없습니다.\");\nif (left.every((line) => line.trim() === \"\")) context.cancel(\"모두 체크했습니다. 메모를 휴지통으로 옮겨 주세요.\");\ndraft.content = left.join(\"\\n\");\napp.showMessage(`${removed}개를 지웠습니다`);\n"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

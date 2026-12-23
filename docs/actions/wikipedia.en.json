@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.5c6373df-baed-5e37-9454-2e94d0b89f8b",
+      "name": "Look up on Wikipedia",
+      "icon": "globe",
+      "steps": [
+        {
+          "type": "open_url",
+          "url": "https://en.wikipedia.org/w/index.php?search={{[[title]]}}"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

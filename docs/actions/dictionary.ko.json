@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.b8b559da-5c42-5885-b95e-d47edd2ab7ea",
+      "name": "국어사전에서 찾기",
+      "icon": "search",
+      "steps": [
+        {
+          "type": "open_url",
+          "url": "https://ko.dict.naver.com/#/search?query={{[[title]]}}"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.8397e34b-5b77-5c36-8f1a-e05f9a8d6657",
+      "name": "위키백과에서 찾기",
+      "icon": "globe",
+      "steps": [
+        {
+          "type": "open_url",
+          "url": "https://ko.wikipedia.org/w/index.php?search={{[[title]]}}"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

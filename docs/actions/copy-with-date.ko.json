@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.333723ea-3a9c-53d1-89da-44aa579a7125",
+      "name": "날짜 붙여 복사하기",
+      "icon": "copy",
+      "steps": [
+        {
+          "type": "copy",
+          "template": "[[date|yyyy-MM-dd HH:mm]] [[text]]"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

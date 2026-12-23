@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.acceaa4c-3d0e-5c11-ac58-9c489b222cbf",
+      "name": "Bullets to notes",
+      "icon": "split",
+      "steps": [
+        {
+          "type": "script",
+          "code": "const items = draft.lines\n  .map((line) => line.trim())\n  .filter((line) => line.startsWith(\"- \"))\n  .map((line) => line.replace(/^- (\\[[ xX]\\]( |$))?/, \"\").trim())\n  .filter((text) => text !== \"\");\nif (items.length === 0) context.cancel(\"No lines start with \\\"- \\\".\");\nif (items.length > 100) context.cancel(\"More than 100 lines. Split the note first.\");\n\nfor (const text of items) Draft.create({ content: text, tags: [...draft.tags] });\napp.showMessage(`New notes: ${items.length}`);\n"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

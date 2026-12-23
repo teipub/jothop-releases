@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.ce28e256-12bf-527b-8731-98cc9fb21037",
+      "name": "회의록 틀 씌우기",
+      "icon": "work",
+      "steps": [
+        {
+          "type": "script",
+          "code": "const date = await draft.processTemplate(\"[[date|yyyy-MM-dd HH:mm]]\");\ndraft.content = [\n  draft.title.trim() || \"회의\",\n  date,\n  \"\",\n  \"## 참석자\",\n  \"- \",\n  \"\",\n  \"## 내용\",\n  draft.body.trim(),\n  \"\",\n  \"## 결정\",\n  \"- \",\n  \"\",\n  \"## 할 일\",\n  \"- [ ] \",\n].join(\"\\n\");\n"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}
