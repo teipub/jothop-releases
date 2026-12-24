@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.98e70fc9-4b41-413b-99c5-cf06e9470e35",
+      "name": "부탁하는 글로 복사하기",
+      "icon": "copy",
+      "steps": [
+        {
+          "type": "copy",
+          "template": "받는 사람: [[ask|누구에게 부탁하나요?]]\n기한: [[ask_date|언제까지인가요?]]\n급한 정도: [[ask|급한 정도|보통,급함,천천히]]\n\n[[text]]"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}

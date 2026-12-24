@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 3,
+  "actions": [
+    {
+      "id": "user.55fb0f36-748e-4d0f-b3cc-537fe36730c1",
+      "name": "Copy as a request",
+      "icon": "copy",
+      "steps": [
+        {
+          "type": "copy",
+          "template": "To: [[ask|Who is it for?]]\nBy: [[ask_date|When by?]]\nPriority: [[ask|Priority|Normal,Urgent,Whenever]]\n\n[[text]]"
+        }
+      ],
+      "afterRun": "keep"
+    }
+  ]
+}
